@@ -413,3 +413,114 @@ ros2 topic pub --once /target_object std_msgs/msg/String "{data: 'flower'}"
 - Integrate facial expression recognition if required.
 
 ---
+
+---
+
+## Phase 3B: Piper Voice Enhancement
+
+Date: December 4, 2026
+
+### Overview
+
+The eSpeak NG text-to-speech engine was replaced with Piper
+for more natural, live, offline speech synthesis.
+
+### Voice Configuration
+
+- TTS Engine: Piper
+- Voice: en_US-hfc_female-medium
+- Language: American English
+- Model format: ONNX
+- Synthesis: CPU-based
+- Model loading: Once at program startup
+
+### Python Environments
+
+| Environment | Python | Purpose |
+|---|---|---|
+| delilah_audio | 3.14.7 | Speech recognition and conversation |
+| delilah_tts | 3.12 | Piper speech synthesis |
+| System Python | 3.12.3 | ROS 2 publishing |
+
+### New Files
+
+| File | Purpose |
+|---|---|
+| delilah_piper.py | Main integrated audio program |
+| piper_voice.py | Persistent Piper voice engine |
+| piper_test.py | Voice synthesis and performance testing |
+
+The previous delilah_ros.py remains available as a backup.
+
+### Piper Installation
+
+```bash
+conda create -n delilah_tts python=3.12 pip -y
+conda activate delilah_tts
+env -u PYTHONPATH python -m pip install piper-tts
+```
+
+Download the voice model:
+
+```bash
+cd ~/Delilah_Project/Delilah_Audio
+mkdir -p piper_voices
+cd piper_voices
+env -u PYTHONPATH python -m piper.download_voices en_US-hfc_female-medium
+```
+
+### Running Delilah
+
+The main audio program is now delilah_piper.py.
+
+```bash
+conda activate delilah_audio
+cd ~/Delilah_Project/Delilah_Audio
+env -u PYTHONPATH python delilah_piper.py
+```
+
+The program automatically launches the persistent Piper
+voice engine and ROS 2 publisher when required.
+
+### Performance Results
+
+Measured on the Beelink MINI S:
+
+| Measurement | Result |
+|---|---|
+| Model loading time | 736 ms |
+| Average synthesis time | 190 ms |
+| Minimum synthesis time | 106 ms |
+| Maximum synthesis time | 305 ms |
+| Successful synthesis tests | 9/9 |
+
+Synthesis measurements exclude speaker playback time.
+
+### Additional Improvements
+
+- Natural female voice.
+- Dynamic speech synthesis.
+- Persistent voice model.
+- Automatic temporary audio file cleanup.
+- Microphone feedback prevention.
+- Added "thank you" as a conversation termination phrase.
+- Improved subprocess shutdown handling.
+
+### ROS 2 Communication
+
+The existing ROS 2 interface remains unchanged:
+
+- Topic: /target_object
+- Message type: std_msgs/msg/String
+- Supported objects: flower, tissue, candy, toy
+
+No changes are required to the object recognition subscriber.
+
+### Remaining Tasks
+
+- Verify operation without internet access.
+- Complete teammate integration.
+- Complete edge-case testing.
+- Evaluate performance with all robotic modules running.
+
+---

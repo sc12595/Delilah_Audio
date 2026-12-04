@@ -22,3 +22,13 @@ vosk-model-*/
 # Operating system files
 .DS_Store
 Thumbs.db
+
+# Piper voice models
+piper_voices/
+
+# Generated audio files
+*.wav
+
+# Python cache
+__pycache__/
+*.pyc
