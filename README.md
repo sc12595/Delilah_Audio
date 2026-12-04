@@ -214,3 +214,202 @@ Foundation of Robotics (ROB-GY 6003)
 NYU Tandon School of Engineering
 
 Fall 2026
+
+
+---
+
+## Phase 3: ROS 2 Integration
+
+Completed: December 4, 2026
+
+### Overview
+
+The Delilah audio module has been integrated with ROS 2 Jazzy
+to communicate with the object recognition module.
+
+When a supported emotion is recognized, the audio module
+automatically publishes the corresponding target object.
+
+### Python Environment Compatibility
+
+The audio module and ROS 2 use different Python versions:
+
+- Audio module: Conda Python 3.14.7
+- ROS 2 Jazzy: System Python 3.12.3
+
+Directly importing rclpy into the Conda environment was
+unsuccessful. A separate ROS 2 publisher bridge was implemented
+to preserve the existing working audio environment.
+
+### New Files
+
+| File | Description |
+|---|---|
+| delilah_ros.py | Integrated audio and ROS 2 program |
+| ros_publisher.py | Standalone ROS 2 publisher bridge |
+
+The original delilah_linux.py remains unchanged as a
+standalone audio backup.
+
+### System Architecture
+
+Human Speech
+    |
+    v
+Speech Recognition (Vosk)
+    |
+    v
+Emotion Classification
+    |
+    v
+Emotion-to-Object Mapping
+    |
+    v
+delilah_ros.py (Python 3.14)
+    |
+    v
+ros_publisher.py (Python 3.12)
+    |
+    v
+ROS 2 Topic: /target_object
+    |
+    v
+Object Recognition Module
+    |
+    v
+Motion Planning Module
+
+### ROS 2 Communication Interface
+
+| Parameter | Configuration |
+|---|---|
+| ROS 2 Distribution | Jazzy |
+| Publisher Node | /delilah_audio |
+| Topic | /target_object |
+| Message Type | std_msgs/msg/String |
+| Queue Depth | 10 |
+| Publishing Frequency | Once per recognized emotion |
+
+### Emotion-to-Object Mapping
+
+| Emotion | Published Message |
+|---|---|
+| Happy | flower |
+| Sad | tissue |
+| Angry | candy |
+| Bored | toy |
+
+### Running the Integrated Audio Module
+
+Activate the audio environment:
+
+```bash
+conda activate delilah_audio
+cd ~/Delilah_Project/Delilah_Audio
+env -u PYTHONPATH python delilah_ros.py
+```
+
+Say "Delilah" to activate the conversation.
+
+State an emotion to publish the corresponding target object.
+
+Say "goodbye", "bye", or "thanks" to return to idle mode.
+
+The ROS 2 publisher bridge is launched automatically.
+There is no need to run ros_publisher.py separately.
+
+### Monitoring Published Messages
+
+In a separate ROS 2 terminal:
+
+```bash
+source /opt/ros/jazzy/setup.bash
+ros2 topic echo /target_object std_msgs/msg/String
+```
+
+### Testing the Standalone Publisher
+
+```bash
+source /opt/ros/jazzy/setup.bash
+
+/usr/bin/python3 ros_publisher.py flower
+/usr/bin/python3 ros_publisher.py tissue
+/usr/bin/python3 ros_publisher.py candy
+/usr/bin/python3 ros_publisher.py toy
+```
+
+A subscriber must be running before publishing.
+
+### Teammate Integration
+
+The object recognition module should subscribe to
+/target_object using std_msgs/msg/String.
+
+Example subscriber initialization:
+
+```python
+from std_msgs.msg import String
+
+self.target_object = None
+
+self.target_subscription = self.create_subscription(
+    String,
+    "/target_object",
+    self.target_callback,
+    10
+)
+```
+
+Example callback:
+
+```python
+def target_callback(self, msg):
+    self.target_object = msg.data
+
+    self.get_logger().info(
+        f"Received target object: {self.target_object}"
+    )
+```
+
+The received string can be used to select the requested
+object in the object recognition algorithm.
+
+The subscriber can also be tested independently:
+
+```bash
+ros2 topic pub --once /target_object std_msgs/msg/String "{data: 'flower'}"
+```
+
+### Test Results
+
+| Test | Result |
+|---|---|
+| ROS 2 system Python compatibility | Passed |
+| Manual ROS 2 publishing and subscribing | Passed |
+| Standalone Python publisher | Passed |
+| Four target object messages | Passed |
+| Integrated audio-to-ROS 2 communication | Passed |
+| Extended edge-case testing | Deferred |
+| Object recognition module integration | Pending |
+| Motion planning module integration | Pending |
+
+### Current Limitations
+
+- Negation handling is not implemented.
+- The publisher waits up to five seconds for a subscriber.
+- Failed publishing requests are not automatically retried.
+- Overlapping retrieval requests are not managed.
+- Object retrieval confirmation is not implemented.
+- Facial expression recognition remains a separate module.
+- Full teammate integration has not yet been tested.
+
+### Future Development
+
+- Complete object recognition integration.
+- Complete motion planning integration.
+- Implement retrieval status feedback.
+- Improve emotion classification reliability.
+- Improve Linux text-to-speech voice quality.
+- Integrate facial expression recognition if required.
+
+---
